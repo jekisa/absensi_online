@@ -557,6 +557,7 @@ function ReportsPage() {
                       <th>Tanggal</th>
                       <th>Nama</th>
                       <th>Check In</th>
+                      <th>Lokasi Check In</th>
                       <th>Check Out</th>
                       <th>Durasi</th>
                       <th>Status</th>
@@ -578,6 +579,9 @@ function ReportsPage() {
                           {item.checkInTime
                             ? format(new Date(item.checkInTime), 'HH:mm')
                             : '—'}
+                        </td>
+                        <td data-label="Lokasi Check In" className={styles.addressCell}>
+                          {item.checkInAddress || '—'}
                         </td>
                         <td data-label="Check Out">
                           {item.checkOutTime
