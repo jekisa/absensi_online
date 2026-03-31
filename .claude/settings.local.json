@@ -11,7 +11,8 @@
       "Bash(/d/BACKUP WEBSITE/absensi/src/styles/Sidebar.module.css:*)",
       "Bash(/d/BACKUP WEBSITE/absensi/src/styles/Navbar.module.css:*)",
       "Bash(/d/BACKUP WEBSITE/absensi/src/styles/LocationCapture.module.css:*)",
-      "Bash(/d/BACKUP WEBSITE/absensi/src/styles/History.module.css:*)"
+      "Bash(/d/BACKUP WEBSITE/absensi/src/styles/History.module.css:*)",
+      "Bash(git remote set-url:*)"
     ],
     "deny": [],
     "ask": []
