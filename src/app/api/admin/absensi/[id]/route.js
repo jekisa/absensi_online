@@ -17,7 +17,7 @@ export async function PUT(request, { params }) {
 
     await connectDB();
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { checkInTime, checkOutTime, status } = body;
 
