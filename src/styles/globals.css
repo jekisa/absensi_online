@@ -1,14 +1,13 @@
-/* ==================== DESIGN TOKENS ==================== */
 :root {
-  --primary: #6366f1;
-  --primary-dark: #4f46e5;
-  --primary-light: #818cf8;
-  --secondary: #8b5cf6;
-  --accent: #06b6d4;
+  --primary: #6258d9;
+  --primary-dark: #4d3ec8;
+  --primary-light: #7d74ef;
+  --secondary: #7a3eb5;
+  --accent: #14b8a6;
 
   --success: #10b981;
   --success-dark: #059669;
-  --success-bg: #d1fae5;
+  --success-bg: #dcfce7;
 
   --warning: #f59e0b;
   --warning-bg: #fef3c7;
@@ -28,9 +27,9 @@
   --gray-800: #1e293b;
   --gray-900: #0f172a;
 
-  --bg: #f0f4ff;
+  --bg: #f7f8ff;
   --surface: #ffffff;
-  --border: #e2e8f0;
+  --border: #e8eaf5;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -39,18 +38,19 @@
   --radius-2xl: 24px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
-  --shadow-lg: 0 10px 30px rgba(0,0,0,0.10), 0 4px 10px rgba(0,0,0,0.06);
-  --shadow-xl: 0 20px 50px rgba(0,0,0,0.12), 0 8px 20px rgba(0,0,0,0.06);
-  --shadow-primary: 0 8px 24px rgba(99, 102, 241, 0.35);
+  --shadow-sm: 0 1px 2px rgba(25, 31, 72, 0.06);
+  --shadow-md: 0 8px 24px rgba(43, 48, 92, 0.08);
+  --shadow-lg: 0 18px 48px rgba(43, 48, 92, 0.12);
+  --shadow-xl: 0 24px 70px rgba(43, 48, 92, 0.16);
+  --shadow-primary: 0 10px 24px rgba(98, 88, 217, 0.28);
   --shadow-success: 0 8px 24px rgba(16, 185, 129, 0.35);
   --shadow-danger: 0 8px 24px rgba(239, 68, 68, 0.35);
 
-  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-primary: linear-gradient(135deg, #6675e9 0%, #7036b6 100%);
+  --gradient-topbar: linear-gradient(90deg, #6675e9 0%, #7036b6 100%);
   --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
   --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  --gradient-bg: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #faf5ff 100%);
+  --gradient-bg: linear-gradient(135deg, #f7f9ff 0%, #fbfbff 48%, #fff7fb 100%);
 
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -87,6 +87,10 @@ a {
 button {
   font-family: inherit;
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 input, textarea, select {

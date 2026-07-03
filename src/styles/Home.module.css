@@ -1,0 +1,35 @@
+.splash {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #f6f7fb;
+}
+
+.splashCard {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 2.4rem;
+  border: 1px solid #e8eaf3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(27, 35, 75, .09);
+}
+
+.splashCard img { object-fit: contain; }
+.splashCard p { color: #788198; font-size: .82rem; font-weight: 600; }
+
+.loader {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #ececf5;
+  border-top-color: #6258d9;
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

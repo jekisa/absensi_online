@@ -14,6 +14,7 @@ export async function PATCH(request, { params }) {
     }
 
     await connectDB();
+    const { id } = await params;
     const body = await request.json();
     const { name, email, phone, password, isActive } = body;
 
@@ -24,7 +25,7 @@ export async function PATCH(request, { params }) {
     if (typeof isActive === 'boolean') updateData.isActive = isActive;
     if (password) updateData.password = await hashPassword(password);
 
-    const user = await User.findByIdAndUpdate(params.id, updateData, {
+    const user = await User.findByIdAndUpdate(id, updateData, {
       new: true,
     }).select('-password');
 
@@ -49,7 +50,8 @@ export async function DELETE(request, { params }) {
     }
 
     await connectDB();
-    await User.findByIdAndDelete(params.id);
+    const { id } = await params;
+    await User.findByIdAndDelete(id);
 
     return NextResponse.json({
       message: 'User berhasil dihapus',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import CameraCapture from './CameraCapture';
 import LocationCapture from './LocationCapture';
 import toast from 'react-hot-toast';
@@ -95,7 +96,7 @@ export default function AbsenButton({ type, onSuccess }) {
       <div className={styles.photoSection}>
         {photo ? (
           <div className={styles.photoPreview}>
-            <img src={photo} alt="Selfie" />
+            <Image src={photo} alt="Selfie" width={720} height={540} unoptimized />
             <div className={styles.photoOverlay}>
               <button onClick={() => setPhoto(null)} className={styles.deleteBtn}>
                 <Trash2 size={14} /> Ulangi

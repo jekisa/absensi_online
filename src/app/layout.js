@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google';
 import QueryProvider from '@/providers/QueryProvider';
+import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'] });
 

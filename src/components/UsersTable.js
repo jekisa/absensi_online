@@ -10,6 +10,7 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import styles from '@/styles/UsersTable.module.css';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pencil, Search, Trash2 } from 'lucide-react';
 
 export default function UsersTable({ users, onEdit, onDelete }) {
   const [sorting, setSorting] = useState([]);
@@ -24,7 +25,10 @@ export default function UsersTable({ users, onEdit, onDelete }) {
       {
         accessorKey: 'name',
         header: 'Nama',
-        cell: (info) => info.getValue(),
+        cell: (info) => {
+          const name = info.getValue() || 'User';
+          return <div className={styles.userCell}><span>{name.charAt(0).toUpperCase()}</span><strong>{name}</strong></div>;
+        },
       },
       {
         accessorKey: 'email',
@@ -82,13 +86,13 @@ export default function UsersTable({ users, onEdit, onDelete }) {
                 className={styles.editBtn}
                 onClick={() => onEdit(user)}
               >
-                Edit
+                <Pencil size={14} /> Edit
               </button>
               <button
                 className={styles.deleteBtn}
                 onClick={() => onDelete(user)}
               >
-                Hapus
+                <Trash2 size={14} /> Hapus
               </button>
             </div>
           );
@@ -118,6 +122,7 @@ export default function UsersTable({ users, onEdit, onDelete }) {
   return (
     <div className={styles.tableContainer}>
       <div className={styles.searchContainer}>
+        <Search size={17} />
         <input
           type="text"
           placeholder="Cari user (nama, email, role)..."
@@ -174,14 +179,14 @@ export default function UsersTable({ users, onEdit, onDelete }) {
           disabled={!table.getCanPreviousPage()}
           className={styles.paginationBtn}
         >
-          {'<<'}
+          <ChevronsLeft size={16} />
         </button>
         <button
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
           className={styles.paginationBtn}
         >
-          {'<'}
+          <ChevronLeft size={16} />
         </button>
         <span className={styles.pageInfo}>
           Halaman{' '}
@@ -195,14 +200,14 @@ export default function UsersTable({ users, onEdit, onDelete }) {
           disabled={!table.getCanNextPage()}
           className={styles.paginationBtn}
         >
-          {'>'}
+          <ChevronRight size={16} />
         </button>
         <button
           onClick={() => table.setPageIndex(table.getPageCount() - 1)}
           disabled={!table.getCanNextPage()}
           className={styles.paginationBtn}
         >
-          {'>>'}
+          <ChevronsRight size={16} />
         </button>
         <select
           value={table.getState().pagination.pageSize}

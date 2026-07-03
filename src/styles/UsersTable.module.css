@@ -330,6 +330,27 @@
   }
 }
 
+/* Unified admin table redesign */
+.tableContainer { border: 1px solid #e8eaf3; border-radius: 16px; background: #fff; box-shadow: 0 7px 24px rgba(27,35,75,.05); overflow: hidden; }
+.searchContainer { position: relative; display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid #eceef4; background: #fff; }
+.searchContainer svg { position: absolute; left: 1.85rem; color: #969db0; pointer-events: none; }
+.searchInput { width: min(420px, 100%); padding: .72rem 1rem .72rem 2.35rem; border: 1px solid #dfe2ec; border-radius: 10px; background: #f9fafc; }
+.searchInput:focus { border-color: #6258d9; box-shadow: 0 0 0 3px rgba(98,88,217,.1); background: #fff; }
+.table th { color: #747d95; background: #f8f9fc; font-size: .7rem; letter-spacing: .06em; }
+.table td { color: #4d5875; border-color: #eff0f5; }
+.table tbody tr:hover { background: #fafaff; }
+.userCell { display: flex; align-items: center; gap: .7rem; }
+.userCell > span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #eeecff; color: #6258d9; font-weight: 800; }
+.userCell strong { color: #17203e; font-size: .82rem; }
+.badge { border-radius: 7px; font-size: .68rem; }
+.actions { gap: .45rem; }
+.editBtn, .deleteBtn { display: inline-flex; align-items: center; gap: .35rem; border-radius: 8px; padding: .45rem .65rem; }
+.editBtn { color: #554bc6; background: #f0eeff; border-color: #dedafc; }
+.deleteBtn { color: #cf3d50; background: #fff0f2; border-color: #ffd8de; }
+.pagination { border-top: 1px solid #eceef4; background: #fff; }
+.paginationBtn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border-color: #dfe2ec; background: #fff; color: #59637e; }
+.pageSizeSelect { border-color: #dfe2ec; border-radius: 8px; }
+
 /* ==================== RESPONSIVE - EXTRA SMALL ==================== */
 
 @media (max-width: 360px) {

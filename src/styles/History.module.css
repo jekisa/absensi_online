@@ -219,3 +219,31 @@
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
 }
+
+/* Unified dashboard redesign */
+.pageContainer { background: #f6f7fb; }
+.contentContainer { max-width: 1180px; padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.header { display: flex; align-items: center; gap: 1rem; padding: 1.45rem 1.6rem; border: 1px solid #e8eaf3; border-radius: 18px; box-shadow: 0 8px 28px rgba(27,35,75,.06); }
+.header::before { display: none; }
+.headerIcon { width: 48px; height: 48px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 14px; background: #eeecff; color: #6258d9; }
+.headerTitle { color: #111936; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.headerSubtitle { color: #788198; }
+.recordCount { margin-left: auto; min-width: 78px; padding: .65rem .8rem; text-align: center; border-left: 1px solid #e7e9f1; }
+.recordCount strong, .recordCount span { display: block; }
+.recordCount strong { color: #6258d9; font-size: 1.2rem; line-height: 1.1; }
+.recordCount span { color: #8991a5; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+.historyList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.historyCard { border-color: #e8eaf3; border-radius: 16px; box-shadow: 0 6px 22px rgba(27,35,75,.05); padding: 1.3rem; }
+.historyCard:hover { transform: translateY(-3px); border-color: #d9d7f3; box-shadow: 0 14px 30px rgba(67,61,150,.1); }
+.cardDate, .cardLabel, .cardAddress, .reportLabel, .completeBadge { display: flex; align-items: center; gap: .4rem; }
+.cardDate { color: #18203e; }
+.cardStatus { color: #81899e; }
+.completeBadge { background: #e8f8f2; color: #087655; border-color: #c8eee0; }
+.cardGrid { background: #f8f9fc; border: 1px solid #eff0f5; }
+.cardLabel { color: #7e879e; letter-spacing: .05em; }
+.cardValue { color: #17203e; }
+.cardAddress { align-items: flex-start; margin-top: .3rem; }
+.reportSection { background: #fafaff; border-color: #ececf5; }
+.reportLabel { color: #6258d9; }
+@media (max-width: 760px) { .historyList { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .header { align-items: flex-start; flex-wrap: wrap; } .recordCount { margin-left: 0; border-left: 0; padding-left: 0; text-align: left; } }

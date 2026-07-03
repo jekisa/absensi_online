@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import toast, { Toaster } from 'react-hot-toast';
 import { setLoginTime } from '@/hooks/useAutoLogout';
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import styles from '@/styles/Login.module.css';
 import Image from 'next/image';
 
@@ -14,19 +15,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Prevent back button to login when already logged in
   useEffect(() => {
     const token = localStorage.getItem('token');
     const user = localStorage.getItem('user');
 
     if (token && user) {
       const userData = JSON.parse(user);
-      // User is already logged in, redirect to their dashboard
-      if (userData.role === 'ADMIN') {
-        router.replace('/admin');
-      } else {
-        router.replace('/user');
-      }
+      router.replace(userData.role === 'ADMIN' ? '/admin' : '/user');
     }
   }, [router]);
 
@@ -49,18 +44,11 @@ export default function LoginPage() {
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
-
-      // Set login time for auto logout
       setLoginTime();
 
       toast.success('Login berhasil!');
-
       setTimeout(() => {
-        if (data.user.role === 'ADMIN') {
-          router.replace('/admin');
-        } else {
-          router.replace('/user');
-        }
+        router.replace(data.user.role === 'ADMIN' ? '/admin' : '/user');
       }, 500);
     } catch (error) {
       toast.error(error.message || 'Login gagal');
@@ -72,99 +60,81 @@ export default function LoginPage() {
   return (
     <div className={styles.container}>
       <Toaster position="top-center" />
-      
-      {/* Animated Background */}
-      <div className={styles.bgAnimation}>
-        <div className={styles.circle1}></div>
-        <div className={styles.circle2}></div>
-        <div className={styles.circle3}></div>
-      </div>
 
-      <div className={styles.card}>
-        {/* Logo */}
-        <div className={styles.logoContainer}>
-          <div className={styles.logoWrapper}>
-            <Image
-              src="/Images/logo_dea.png"
-              alt="Logo"
-              width={120}
-              height={120}
-              priority
-              style={{ width: '100%', height: 'auto', objectFit: 'contain' }}
-            />
+      <div className={styles.shell}>
+        <section className={styles.brandPanel}>
+          <Image src="/Images/logo_dea2.png" alt="DEA Trans Solusindo" width={155} height={52} priority className={styles.brandLogo} />
+          <div className={styles.brandCopy}>
+            <h1>Attendance Command Center</h1>
+            <p>Pantau kehadiran, lokasi, dan produktivitas tim dalam satu dashboard yang rapi.</p>
           </div>
-        </div>
+          <div className={styles.previewCard}>
+            <span>Total Karyawan</span>
+            <strong>38</strong>
+            <i />
+          </div>
+        </section>
 
-        {/* Title */}
-        <h1 className={styles.title}>Login</h1>
-
-        {/* Form */}
-        <form onSubmit={handleLogin} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label className={styles.label}>
-              <span className={styles.labelIcon}>📧</span>
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={styles.input}
-              placeholder="Email atau Username"
-              required
-              autoComplete="email"
-            />
+        <section className={styles.card}>
+          <div className={styles.mobileLogo}>
+            <Image src="/Images/logo_dea2.png" alt="DEA Trans Solusindo" width={138} height={46} priority />
           </div>
 
-          <div className={styles.formGroup}>
-            <label className={styles.label}>
-              <span className={styles.labelIcon}>🔒</span>
-              Password
-            </label>
-            <div className={styles.passwordWrapper}>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={styles.input}
-                placeholder="Password"
-                required
-                autoComplete="current-password"
-              />
+          <div className={styles.titleBlock}>
+            <h2>Login</h2>
+            <p>Masuk untuk melanjutkan absensi hari ini.</p>
+          </div>
+
+          <form onSubmit={handleLogin} className={styles.form}>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>Email</label>
+              <div className={styles.inputWrapper}>
+                <Mail size={18} />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={styles.input}
+                  placeholder="Email atau username"
+                  required
+                  autoComplete="email"
+                />
+              </div>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className={styles.submitBtn}
-          >
-            {loading ? (
-              <span className={styles.spinner}></span>
-            ) : (
-              'Login'
-            )}
-          </button>
-        </form>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>Password</label>
+              <div className={styles.inputWrapper}>
+                <LockKeyhole size={18} />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={styles.input}
+                  placeholder="Password"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className={styles.passwordToggle}
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
 
-        {/* Footer */}
-        <div className={styles.footer}>
+            <button type="submit" disabled={loading} className={styles.submitBtn}>
+              {loading ? <span className={styles.spinner} /> : 'Login'}
+            </button>
+          </form>
+
           <p className={styles.footerText}>
-            Belum punya akun?{' '}
-            <a href="/register" className={styles.link}>
-              Daftar di sini
-            </a>
+            Belum punya akun? <a href="/register" className={styles.link}>Daftar di sini</a>
           </p>
-        </div>
-
-        {/* Decorative Elements */}
-        <div className={styles.decorTop}></div>
-        <div className={styles.decorBottom}></div>
-      </div>
-
-      {/* App Info */}
-      <div className={styles.appInfo}>
-        <p>@deatranssolusindo v1.0</p>
+        </section>
       </div>
     </div>
   );

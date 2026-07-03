@@ -1,19 +1,304 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Absensi from '@/models/Absensi';
+import User from '@/models/User';
 import { getSessionUser } from '@/lib/auth';
 import ExcelJS from 'exceljs';
 
 export const dynamic = 'force-dynamic';
 
+const TIME_ZONE = 'Asia/Jakarta';
+const HEADER_COLOR = 'FF1F4E78';
+const BORDER_COLOR = 'FFB7B7B7';
+const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+const dateKeyFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const dateLabelFormatter = new Intl.DateTimeFormat('id-ID', {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
+const periodLabelFormatter = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'UTC',
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+
+const timeFormatter = new Intl.DateTimeFormat('id-ID', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+const thinBorder = {
+  top: { style: 'thin', color: { argb: BORDER_COLOR } },
+  left: { style: 'thin', color: { argb: BORDER_COLOR } },
+  bottom: { style: 'thin', color: { argb: BORDER_COLOR } },
+  right: { style: 'thin', color: { argb: BORDER_COLOR } },
+};
+
+function dateKey(value) {
+  return dateKeyFormatter.format(new Date(value));
+}
+
+function dateFromKey(key) {
+  return new Date(`${key}T00:00:00.000Z`);
+}
+
+function jakartaBoundary(key, endOfDay = false) {
+  return new Date(`${key}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}+07:00`);
+}
+
+function lastDayKey(year, month) {
+  const value = new Date(Date.UTC(Number(year), Number(month), 0));
+  return value.toISOString().slice(0, 10);
+}
+
+function enumerateDateKeys(startKey, endKey) {
+  const dates = [];
+  const cursor = dateFromKey(startKey);
+  const end = dateFromKey(endKey);
+
+  while (cursor <= end) {
+    dates.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  return dates;
+}
+
+function formatTime(value) {
+  return value ? timeFormatter.format(new Date(value)).replace('.', ':') : '-';
+}
+
+function styleHeaderRow(row) {
+  row.height = 25;
+  row.eachCell((cell) => {
+    cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_COLOR } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    cell.border = thinBorder;
+  });
+}
+
+function styleDataRow(row, leftAlignedColumns = []) {
+  row.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
+    cell.font = { name: 'Arial', size: 10 };
+    cell.alignment = {
+      horizontal: leftAlignedColumns.includes(columnNumber) ? 'left' : 'center',
+      vertical: 'middle',
+      wrapText: true,
+    };
+    cell.border = thinBorder;
+  });
+}
+
+function setSheetHeading(worksheet, title, subtitle) {
+  worksheet.getCell('A1').value = title;
+  worksheet.getCell('A1').font = {
+    name: 'Arial',
+    size: 14,
+    bold: true,
+    color: { argb: HEADER_COLOR },
+  };
+  worksheet.getCell('A2').value = subtitle;
+  worksheet.getCell('A2').font = {
+    name: 'Arial',
+    size: 10,
+    color: { argb: 'FF595959' },
+  };
+}
+
+function createUniqueSheetName(name, usedNames) {
+  const sanitized = (name || 'Karyawan').replace(/[\\/*?:\[\]]/g, ' ').trim() || 'Karyawan';
+  const base = sanitized.slice(0, 31);
+  let candidate = base;
+  let suffix = 2;
+
+  while (usedNames.has(candidate.toLowerCase())) {
+    const suffixText = ` (${suffix})`;
+    candidate = `${base.slice(0, 31 - suffixText.length)}${suffixText}`;
+    suffix += 1;
+  }
+
+  usedNames.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function statusStyle(status) {
+  switch (status) {
+    case 'HADIR':
+      return { fill: 'FFE2F0D9', color: 'FF2E7D32' };
+    case 'IZIN':
+      return { fill: 'FFDDEBF7', color: 'FF1F4E78' };
+    case 'SAKIT':
+      return { fill: 'FFFFF2CC', color: 'FF7F6000' };
+    case 'LIBUR':
+      return { fill: 'FFE7E6E6', color: 'FF666666' };
+    default:
+      return { fill: 'FFFCE4E4', color: 'FFC62828' };
+  }
+}
+
+async function readImage(source) {
+  if (!source) return null;
+
+  if (source.startsWith('data:image')) {
+    const [metadata, base64Data] = source.split(',');
+    return {
+      buffer: Buffer.from(base64Data, 'base64'),
+      extension: metadata.includes('png') ? 'png' : 'jpeg',
+    };
+  }
+
+  if (source.startsWith('http')) {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`Image request failed with ${response.status}`);
+    const contentType = response.headers.get('content-type') || '';
+    return {
+      buffer: Buffer.from(await response.arrayBuffer()),
+      extension: contentType.includes('png') ? 'png' : 'jpeg',
+    };
+  }
+
+  return null;
+}
+
+async function addPhoto(workbook, worksheet, source, column, rowIndex) {
+  const image = await readImage(source);
+  if (!image) return false;
+
+  const imageId = workbook.addImage(image);
+  worksheet.addImage(imageId, {
+    tl: { col: column, row: rowIndex - 1 },
+    ext: { width: 120, height: 90 },
+    editAs: 'oneCell',
+  });
+  return true;
+}
+
+function createSummarySheet(workbook, users, recordsByUser, dateKeys, startKey, endKey) {
+  const worksheet = workbook.addWorksheet('Ringkasan');
+  worksheet.columns = [
+    { width: 5 },
+    { width: 28 },
+    { width: 22 },
+    { width: 14 },
+    { width: 10 },
+    { width: 14 },
+  ];
+  worksheet.views = [{ state: 'frozen', ySplit: 4, topLeftCell: 'A5' }];
+
+  setSheetHeading(
+    worksheet,
+    'Laporan Kehadiran Karyawan',
+    `Periode: ${periodLabelFormatter.format(dateFromKey(startKey))} — ${periodLabelFormatter.format(dateFromKey(endKey))}`
+  );
+
+  worksheet.getRow(4).values = ['No', 'ID', 'Nama', 'Hari Kerja', 'Hadir', 'Tidak Hadir'];
+  styleHeaderRow(worksheet.getRow(4));
+
+  const workdayKeys = new Set(
+    dateKeys.filter((key) => {
+      const day = dateFromKey(key).getUTCDay();
+      return day !== 0 && day !== 6;
+    })
+  );
+
+  users.forEach((user, index) => {
+    const rowNumber = index + 5;
+    const records = recordsByUser.get(String(user._id)) || [];
+    const presentDays = new Set(
+      records
+        .filter((item) => item.checkInTime || item.status === 'HADIR')
+        .map((item) => dateKey(item.tanggal))
+        .filter((key) => workdayKeys.has(key))
+    );
+
+    const row = worksheet.getRow(rowNumber);
+    row.values = [
+      index + 1,
+      user.email || '-',
+      user.name || 'Karyawan',
+      workdayKeys.size,
+      presentDays.size,
+      { formula: `D${rowNumber}-E${rowNumber}` },
+    ];
+    styleDataRow(row, [2, 3]);
+    row.getCell(6).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCE4E4' } };
+  });
+
+  return worksheet;
+}
+
+function createEmployeeSheet(workbook, user, records, dateKeys, usedNames) {
+  const worksheet = workbook.addWorksheet(createUniqueSheetName(user.name, usedNames));
+  worksheet.columns = [
+    { width: 14 },
+    { width: 12 },
+    { width: 14 },
+    { width: 14 },
+    { width: 18 },
+  ];
+  worksheet.views = [{ state: 'frozen', ySplit: 4, topLeftCell: 'A5' }];
+
+  setSheetHeading(
+    worksheet,
+    `Detail Kehadiran — ${user.name || 'Karyawan'}`,
+    user.email || '-'
+  );
+
+  worksheet.getRow(4).values = ['Tanggal', 'Hari', 'Jam Masuk', 'Jam Keluar', 'Status'];
+  styleHeaderRow(worksheet.getRow(4));
+
+  const recordsByDate = new Map();
+  records.forEach((item) => {
+    const key = dateKey(item.tanggal);
+    if (!recordsByDate.has(key)) recordsByDate.set(key, item);
+  });
+
+  dateKeys.forEach((key, index) => {
+    const date = dateFromKey(key);
+    const record = recordsByDate.get(key);
+    const dayNumber = date.getUTCDay();
+    const isWeekend = dayNumber === 0 || dayNumber === 6;
+    const status = record?.status || (record?.checkInTime ? 'HADIR' : isWeekend ? 'LIBUR' : 'TIDAK HADIR');
+    const row = worksheet.getRow(index + 5);
+
+    row.values = [
+      date,
+      DAY_NAMES[dayNumber],
+      formatTime(record?.checkInTime),
+      formatTime(record?.checkOutTime),
+      status,
+    ];
+    row.getCell(1).numFmt = 'dd mmm yyyy';
+    styleDataRow(row);
+
+    const style = statusStyle(status);
+    row.getCell(5).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: style.fill } };
+    row.getCell(5).font = { name: 'Arial', size: 10, bold: true, color: { argb: style.color } };
+  });
+
+  return worksheet;
+}
+
 export async function GET(request) {
   try {
-    // Check authorization
     const session = await getSessionUser(request);
     if (!session) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
-
     if (session.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Access denied. Admin only.' }, { status: 403 });
     }
@@ -26,28 +311,26 @@ export async function GET(request) {
     const year = searchParams.get('year');
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
-
     const query = {};
+    let periodStartKey;
+    let periodEndKey;
 
-    if (userId) {
-      query.userId = userId;
-    }
+    if (userId) query.userId = userId;
 
-    // Handle date range or month/year filtering
     if (startDate && endDate) {
-      // Date range mode
-      const rangeStart = new Date(startDate);
-      rangeStart.setHours(0, 0, 0, 0);
-
-      const rangeEnd = new Date(endDate);
-      rangeEnd.setHours(23, 59, 59, 999);
-
-      query.tanggal = { $gte: rangeStart, $lte: rangeEnd };
+      periodStartKey = startDate;
+      periodEndKey = endDate;
+      query.tanggal = {
+        $gte: jakartaBoundary(periodStartKey),
+        $lte: jakartaBoundary(periodEndKey, true),
+      };
     } else if (month && year) {
-      // Month/Year mode
-      const monthStart = new Date(parseInt(year), parseInt(month) - 1, 1);
-      const monthEnd = new Date(parseInt(year), parseInt(month), 0, 23, 59, 59);
-      query.tanggal = { $gte: monthStart, $lte: monthEnd };
+      periodStartKey = `${year}-${String(month).padStart(2, '0')}-01`;
+      periodEndKey = lastDayKey(year, month);
+      query.tanggal = {
+        $gte: jakartaBoundary(periodStartKey),
+        $lte: jakartaBoundary(periodEndKey, true),
+      };
     }
 
     const absensiData = await Absensi.find(query)
@@ -61,11 +344,31 @@ export async function GET(request) {
       );
     }
 
-    // Create new workbook
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Laporan Absensi');
+    if (!periodStartKey || !periodEndKey) {
+      periodStartKey = dateKey(absensiData[0].tanggal);
+      periodEndKey = dateKey(absensiData[absensiData.length - 1].tanggal);
+    }
 
-    // Set column widths
+    const userQuery = userId
+      ? { _id: userId, role: 'USER' }
+      : { role: 'USER', isActive: true };
+    const users = await User.find(userQuery).select('name email').sort({ name: 1 });
+    const recordsByUser = new Map(users.map((user) => [String(user._id), []]));
+
+    absensiData.forEach((item) => {
+      const populatedUserId = item.userId?._id ? String(item.userId._id) : null;
+      if (populatedUserId && recordsByUser.has(populatedUserId)) {
+        recordsByUser.get(populatedUserId).push(item);
+      }
+    });
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'DEA Trans Solusindo';
+    workbook.created = new Date();
+    workbook.modified = new Date();
+    workbook.calcProperties.fullCalcOnLoad = true;
+
+    const worksheet = workbook.addWorksheet('Laporan Absensi');
     worksheet.columns = [
       { header: 'No', key: 'no', width: 5 },
       { header: 'Tanggal', key: 'tanggal', width: 15 },
@@ -81,52 +384,27 @@ export async function GET(request) {
       { header: 'Status', key: 'status', width: 10 },
       { header: 'Laporan Harian', key: 'laporan', width: 40 },
     ];
-
-    // Style header row
-    worksheet.getRow(1).font = { bold: true, size: 12 };
     worksheet.getRow(1).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FF4169FF' },
     };
-    worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    worksheet.getRow(1).font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
     worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
     worksheet.getRow(1).height = 25;
 
-    // Add data rows
-    let rowIndex = 2;
-    for (let i = 0; i < absensiData.length; i++) {
-      const item = absensiData[i];
-
+    for (let index = 0; index < absensiData.length; index += 1) {
+      const item = absensiData[index];
+      const rowIndex = index + 2;
       const row = worksheet.getRow(rowIndex);
-
-      // Set row height to accommodate images (120 pixels)
       row.height = 90;
-
-      // Add text data
-      row.getCell(1).value = i + 1;
-      row.getCell(2).value = new Date(item.tanggal).toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      });
+      row.getCell(1).value = index + 1;
+      row.getCell(2).value = dateLabelFormatter.format(new Date(item.tanggal));
       row.getCell(3).value = item.userId?.name || 'N/A';
       row.getCell(4).value = item.userId?.email || 'N/A';
-      row.getCell(5).value = item.checkInTime
-        ? new Date(item.checkInTime).toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          })
-        : '-';
+      row.getCell(5).value = formatTime(item.checkInTime);
       row.getCell(7).value = item.checkInAddress || '-';
-      row.getCell(8).value = item.checkOutTime
-        ? new Date(item.checkOutTime).toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          })
-        : '-';
+      row.getCell(8).value = formatTime(item.checkOutTime);
       row.getCell(10).value = item.checkOutAddress || '-';
       row.getCell(11).value = item.workDuration
         ? `${Math.floor(item.workDuration / 60)}j ${item.workDuration % 60}m`
@@ -134,97 +412,51 @@ export async function GET(request) {
       row.getCell(12).value = item.status || 'HADIR';
       row.getCell(13).value = item.dailyReport || '-';
 
-      // Center align all cells
-      for (let col = 1; col <= 13; col++) {
-        row.getCell(col).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        row.getCell(col).border = {
-          top: { style: 'thin' },
-          left: { style: 'thin' },
-          bottom: { style: 'thin' },
-          right: { style: 'thin' },
+      for (let column = 1; column <= 13; column += 1) {
+        row.getCell(column).alignment = {
+          vertical: 'middle',
+          horizontal: 'center',
+          wrapText: true,
         };
+        row.getCell(column).border = thinBorder;
       }
 
-      // Add images if available
-      if (item.checkInPhoto) {
-        try {
-          // Fetch the image from the base64 string or URL
-          let imageBuffer;
-
-          if (item.checkInPhoto.startsWith('data:image')) {
-            // It's a base64 string
-            const base64Data = item.checkInPhoto.split(',')[1];
-            imageBuffer = Buffer.from(base64Data, 'base64');
-          } else if (item.checkInPhoto.startsWith('http')) {
-            // It's a URL - fetch it
-            const response = await fetch(item.checkInPhoto);
-            const arrayBuffer = await response.arrayBuffer();
-            imageBuffer = Buffer.from(arrayBuffer);
-          }
-
-          if (imageBuffer) {
-            const imageId = workbook.addImage({
-              buffer: imageBuffer,
-              extension: 'jpeg',
-            });
-
-            worksheet.addImage(imageId, {
-              tl: { col: 5, row: rowIndex - 1 },
-              ext: { width: 120, height: 90 },
-              editAs: 'oneCell',
-            });
-          }
-        } catch (error) {
-          console.error('Error adding check-in image:', error);
-          row.getCell(6).value = 'Error loading image';
+      try {
+        if (!(await addPhoto(workbook, worksheet, item.checkInPhoto, 5, rowIndex))) {
+          row.getCell(6).value = '-';
         }
-      } else {
-        row.getCell(6).value = '-';
+      } catch (error) {
+        console.error('Error adding check-in image:', error);
+        row.getCell(6).value = 'Error loading image';
       }
 
-      if (item.checkOutPhoto) {
-        try {
-          let imageBuffer;
-
-          if (item.checkOutPhoto.startsWith('data:image')) {
-            const base64Data = item.checkOutPhoto.split(',')[1];
-            imageBuffer = Buffer.from(base64Data, 'base64');
-          } else if (item.checkOutPhoto.startsWith('http')) {
-            const response = await fetch(item.checkOutPhoto);
-            const arrayBuffer = await response.arrayBuffer();
-            imageBuffer = Buffer.from(arrayBuffer);
-          }
-
-          if (imageBuffer) {
-            const imageId = workbook.addImage({
-              buffer: imageBuffer,
-              extension: 'jpeg',
-            });
-
-            worksheet.addImage(imageId, {
-              tl: { col: 8, row: rowIndex - 1 },
-              ext: { width: 120, height: 90 },
-              editAs: 'oneCell',
-            });
-          }
-        } catch (error) {
-          console.error('Error adding check-out image:', error);
-          row.getCell(9).value = 'Error loading image';
+      try {
+        if (!(await addPhoto(workbook, worksheet, item.checkOutPhoto, 8, rowIndex))) {
+          row.getCell(9).value = '-';
         }
-      } else {
-        row.getCell(9).value = '-';
+      } catch (error) {
+        console.error('Error adding check-out image:', error);
+        row.getCell(9).value = 'Error loading image';
       }
-
-      rowIndex++;
     }
 
-    // Generate Excel file buffer
+    const dateKeys = enumerateDateKeys(periodStartKey, periodEndKey);
+    createSummarySheet(workbook, users, recordsByUser, dateKeys, periodStartKey, periodEndKey);
+
+    const usedNames = new Set(['laporan absensi', 'ringkasan']);
+    users.forEach((user) => {
+      createEmployeeSheet(
+        workbook,
+        user,
+        recordsByUser.get(String(user._id)) || [],
+        dateKeys,
+        usedNames
+      );
+    });
+
     const buffer = await workbook.xlsx.writeBuffer();
+    const filename = `Laporan_Kehadiran_${periodStartKey}_${periodEndKey}.xlsx`;
 
-    // Create filename
-    const filename = `Laporan_Absensi_${year || 'All'}_${month || 'All'}.xlsx`;
-
-    // Return the Excel file
     return new NextResponse(buffer, {
       status: 200,
       headers: {
@@ -235,7 +467,7 @@ export async function GET(request) {
   } catch (error) {
     console.error('Export error:', error);
     return NextResponse.json(
-      { error: 'Failed to export data: ' + error.message },
+      { error: `Failed to export data: ${error.message}` },
       { status: 500 }
     );
   }

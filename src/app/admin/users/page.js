@@ -7,6 +7,7 @@ import UsersTable from '@/components/UsersTable';
 import { useUsers, useDeleteUser, useUpdateUser } from '@/hooks/useUsers';
 import { useAutoLogout } from '@/hooks/useAutoLogout';
 import toast, { Toaster } from 'react-hot-toast';
+import { Plus, UserCheck, UsersRound, X } from 'lucide-react';
 import styles from '@/styles/AdminUsers.module.css';
 
 export default function UsersManagementPage() {
@@ -25,7 +26,7 @@ export default function UsersManagementPage() {
   useAutoLogout();
 
   // TanStack Query hooks
-  const { data: users = [], isLoading, error } = useUsers(token);
+  const { data: users = [], isLoading, error, refetch } = useUsers(token);
   const deleteUserMutation = useDeleteUser(token);
   const updateUserMutation = useUpdateUser(token);
 
@@ -46,10 +47,25 @@ export default function UsersManagementPage() {
     setToken(storedToken);
   }, [router]);
 
-  const handleAddUser = async (e) => {
+  const resetModal = () => {
+    setShowModal(false);
+    setEditingUser(null);
+    setFormData({ name: '', email: '', phone: '', password: '' });
+  };
+
+  const handleSaveUser = async (e) => {
     e.preventDefault();
 
     try {
+      if (editingUser) {
+        const updates = { ...formData };
+        if (!updates.password) delete updates.password;
+        await updateUserMutation.mutateAsync({ userId: editingUser._id, updates });
+        toast.success('Data user berhasil diperbarui');
+        resetModal();
+        return;
+      }
+
       const token = localStorage.getItem('token');
       const response = await fetch('/api/admin/users', {
         method: 'POST',
@@ -67,9 +83,8 @@ export default function UsersManagementPage() {
       }
 
       toast.success('User berhasil ditambahkan');
-      setShowModal(false);
-      setFormData({ name: '', email: '', phone: '', password: '' });
-      fetchUsers();
+      resetModal();
+      refetch();
     } catch (error) {
       toast.error(error.message);
     }
@@ -104,10 +119,20 @@ export default function UsersManagementPage() {
 
         <div className={styles.contentContainer}>
         <div className={styles.headerSection}>
-          <h1 className={styles.headerTitle}>User Management</h1>
-          <button onClick={() => setShowModal(true)} className={styles.addBtn}>
-            Tambah User
+          <div>
+            <span className={styles.eyebrow}><UsersRound size={14} /> Manajemen Tim</span>
+            <h1 className={styles.headerTitle}>Kelola Karyawan</h1>
+            <p className={styles.headerSubtitle}>Tambah, perbarui, dan kelola akses akun karyawan.</p>
+          </div>
+          <button onClick={() => { setEditingUser(null); setShowModal(true); }} className={styles.addBtn}>
+            <Plus size={17} /> Tambah Karyawan
           </button>
+        </div>
+
+        <div className={styles.summaryBar}>
+          <span className={styles.summaryIcon}><UserCheck size={19} /></span>
+          <div><strong>{users.filter((item) => item.isActive).length}</strong><small>Karyawan aktif</small></div>
+          <div><strong>{users.length}</strong><small>Total akun</small></div>
         </div>
 
         {isLoading ? (
@@ -129,9 +154,12 @@ export default function UsersManagementPage() {
         {showModal && (
           <div className={styles.modalOverlay}>
             <div className={styles.modal}>
-              <h2 className={styles.modalTitle}>Tambah User Baru</h2>
+              <div className={styles.modalHeader}>
+                <div><span className={styles.eyebrow}>{editingUser ? 'Perbarui akun' : 'Akun baru'}</span><h2 className={styles.modalTitle}>{editingUser ? 'Edit Karyawan' : 'Tambah Karyawan'}</h2></div>
+                <button type="button" className={styles.modalClose} onClick={resetModal} aria-label="Tutup"><X size={18} /></button>
+              </div>
 
-              <form onSubmit={handleAddUser}>
+              <form onSubmit={handleSaveUser}>
                 <div className={styles.formGroup}>
                   <label className={styles.label}>Nama Lengkap</label>
                   <input
@@ -171,7 +199,7 @@ export default function UsersManagementPage() {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>Password</label>
+                  <label className={styles.label}>Password {editingUser && <small>(kosongkan jika tidak diubah)</small>}</label>
                   <input
                     type="password"
                     value={formData.password}
@@ -179,26 +207,18 @@ export default function UsersManagementPage() {
                       setFormData({ ...formData, password: e.target.value })
                     }
                     className={styles.input}
-                    required
+                    required={!editingUser}
                     minLength={6}
                   />
                 </div>
 
                 <div className={styles.buttonGroup}>
                   <button type="submit" className={styles.submitBtn}>
-                    Tambah
+                    {editingUser ? 'Simpan Perubahan' : 'Tambah Karyawan'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowModal(false);
-                      setFormData({
-                        name: '',
-                        email: '',
-                        phone: '',
-                        password: '',
-                      });
-                    }}
+                    onClick={resetModal}
                     className={styles.cancelBtn}
                   >
                     Batal

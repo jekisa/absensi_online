@@ -6,6 +6,10 @@ import PageLayout from '@/components/PageLayout';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import toast, { Toaster } from 'react-hot-toast';
+import {
+  BarChart3, CalendarDays, CalendarRange, CheckCircle2, ClipboardList,
+  Clock3, FileSpreadsheet, FileText, HeartPulse, Inbox, Pencil, Search, Users
+} from 'lucide-react';
 import styles from '@/styles/AdminReports.module.css';
 
 function ReportsPage() {
@@ -43,13 +47,15 @@ function ReportsPage() {
 
     const userData = JSON.parse(user);
     if (userData.role !== 'ADMIN') {
-      router.push('/marketing');
+      router.push('/user');
       return;
     }
 
     fetchUsers();
     fetchReports();
-  }, []);
+  // Initial load intentionally uses the default filter values only.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
 
   const fetchUsers = async () => {
     try {
@@ -250,8 +256,10 @@ function ReportsPage() {
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const disposition = response.headers.get('content-disposition') || '';
+      const responseFilename = disposition.match(/filename="?([^";]+)"?/i)?.[1];
       a.href = url;
-      a.download = `Laporan_Absensi_${filters.year}_${filters.month}.xlsx`;
+      a.download = responseFilename || `Laporan_Kehadiran_${filters.year}_${filters.month}.xlsx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -312,6 +320,7 @@ function ReportsPage() {
   };
 
   const paginationPages = [];
+  const statPercent = (value) => stats?.totalDays ? Math.round((value / stats.totalDays) * 100) : 0;
   const maxVisiblePages = 5;
   let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
   let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
@@ -333,12 +342,13 @@ function ReportsPage() {
         {/* Header Section */}
         <div className={styles.headerSection}>
           <div className={styles.headerContent}>
+            <span className={styles.eyebrow}><BarChart3 size={14} /> Analitik Kehadiran</span>
             <h1 className={styles.headerTitle}>Laporan Absensi</h1>
             <p className={styles.headerSubtitle}>
               Kelola dan analisis data kehadiran karyawan dengan mudah
             </p>
           </div>
-          <div className={styles.headerIllustration}>📊</div>
+          <div className={styles.headerIllustration}><BarChart3 size={28} /></div>
         </div>
 
         {/* Filters */}
@@ -349,21 +359,21 @@ function ReportsPage() {
               className={`${styles.toggleBtn} ${filterMode === 'monthYear' ? styles.toggleBtnActive : ''}`}
               onClick={() => setFilterMode('monthYear')}
             >
-              <span className={styles.toggleIcon}>📅</span>
+              <span className={styles.toggleIcon}><CalendarDays size={16} /></span>
               Bulan & Tahun
             </button>
             <button
               className={`${styles.toggleBtn} ${filterMode === 'dateRange' ? styles.toggleBtnActive : ''}`}
               onClick={() => setFilterMode('dateRange')}
             >
-              <span className={styles.toggleIcon}>📆</span>
+              <span className={styles.toggleIcon}><CalendarRange size={16} /></span>
               Rentang Tanggal
             </button>
           </div>
 
           <div className={styles.filterGrid}>
             <div className={styles.filterGroup}>
-              <label className={styles.label}>👤 Karyawan</label>
+              <label className={styles.label}><Users size={14} /> Karyawan</label>
               <select
                 value={filters.userId}
                 onChange={(e) =>
@@ -383,7 +393,7 @@ function ReportsPage() {
             {filterMode === 'monthYear' ? (
               <>
                 <div className={styles.filterGroup}>
-                  <label className={styles.label}>📆 Bulan</label>
+                  <label className={styles.label}><CalendarDays size={14} /> Bulan</label>
                   <select
                     value={filters.month}
                     onChange={(e) =>
@@ -400,7 +410,7 @@ function ReportsPage() {
                 </div>
 
                 <div className={styles.filterGroup}>
-                  <label className={styles.label}>📅 Tahun</label>
+                  <label className={styles.label}><CalendarDays size={14} /> Tahun</label>
                   <select
                     value={filters.year}
                     onChange={(e) =>
@@ -422,7 +432,7 @@ function ReportsPage() {
             ) : (
               <>
                 <div className={styles.filterGroup}>
-                  <label className={styles.label}>🗓️ Tanggal Mulai</label>
+                  <label className={styles.label}><CalendarRange size={14} /> Tanggal Mulai</label>
                   <input
                     type="date"
                     value={filters.startDate}
@@ -434,7 +444,7 @@ function ReportsPage() {
                 </div>
 
                 <div className={styles.filterGroup}>
-                  <label className={styles.label}>🗓️ Tanggal Selesai</label>
+                  <label className={styles.label}><CalendarRange size={14} /> Tanggal Selesai</label>
                   <input
                     type="date"
                     value={filters.endDate}
@@ -450,7 +460,7 @@ function ReportsPage() {
             <div className={styles.filterGroup}>
               <label className={styles.label}>&nbsp;</label>
               <button onClick={fetchReports} className={styles.filterBtn}>
-                🔍 Tampilkan
+                <Search size={15} /> Tampilkan
               </button>
             </div>
           </div>
@@ -460,47 +470,47 @@ function ReportsPage() {
         {stats && (
           <div className={styles.statsGrid}>
             <div className={`${styles.statCard} ${styles.statCardHadir}`}>
-              <div className={styles.statIcon}>✓</div>
+              <div className={styles.statIcon}><CheckCircle2 size={20} /></div>
               <div className={styles.statInfo}>
                 <p className={styles.statLabel}>Hadir</p>
                 <p className={styles.statValue}>{stats.hadir}</p>
                 <p className={styles.statPercent}>
-                  {Math.round((stats.hadir / stats.totalDays) * 100)}%
+                  {statPercent(stats.hadir)}%
                 </p>
               </div>
             </div>
             <div className={`${styles.statCard} ${styles.statCardTerlambat}`}>
-              <div className={styles.statIcon}>⏱</div>
+              <div className={styles.statIcon}><Clock3 size={20} /></div>
               <div className={styles.statInfo}>
                 <p className={styles.statLabel}>Terlambat</p>
                 <p className={styles.statValue}>{stats.lateCheckins}</p>
                 <p className={styles.statPercent}>
-                  {Math.round((stats.lateCheckins / stats.totalDays) * 100)}%
+                  {statPercent(stats.lateCheckins)}%
                 </p>
               </div>
             </div>
             <div className={`${styles.statCard} ${styles.statCardIzin}`}>
-              <div className={styles.statIcon}>📋</div>
+              <div className={styles.statIcon}><ClipboardList size={20} /></div>
               <div className={styles.statInfo}>
                 <p className={styles.statLabel}>Izin</p>
                 <p className={styles.statValue}>{stats.izin}</p>
                 <p className={styles.statPercent}>
-                  {Math.round((stats.izin / stats.totalDays) * 100)}%
+                  {statPercent(stats.izin)}%
                 </p>
               </div>
             </div>
             <div className={`${styles.statCard} ${styles.statCardSakit}`}>
-              <div className={styles.statIcon}>🤒</div>
+              <div className={styles.statIcon}><HeartPulse size={20} /></div>
               <div className={styles.statInfo}>
                 <p className={styles.statLabel}>Sakit</p>
                 <p className={styles.statValue}>{stats.sakit}</p>
                 <p className={styles.statPercent}>
-                  {Math.round((stats.sakit / stats.totalDays) * 100)}%
+                  {statPercent(stats.sakit)}%
                 </p>
               </div>
             </div>
             <div className={`${styles.statCard} ${styles.statCardRata}`}>
-              <div className={styles.statIcon}>⏳</div>
+              <div className={styles.statIcon}><Clock3 size={20} /></div>
               <div className={styles.statInfo}>
                 <p className={styles.statLabel}>Durasi Kerja</p>
                 <p className={styles.statValue}>
@@ -521,14 +531,14 @@ function ReportsPage() {
             className={styles.exportBtn}
             disabled={absensi.length === 0}
           >
-            📊 Export ke Excel
+            <FileSpreadsheet size={16} /> Export ke Excel
           </button>
           <button
             onClick={exportToCSV}
             className={styles.exportBtnSecondary}
             disabled={absensi.length === 0}
           >
-            📄 Export ke CSV
+            <FileText size={16} /> Export ke CSV
           </button>
         </div>
 
@@ -541,7 +551,7 @@ function ReportsPage() {
             </div>
           ) : absensi.length === 0 ? (
             <div className={styles.emptyContainer}>
-              <div className={styles.emptyIcon}>📭</div>
+              <div className={styles.emptyIcon}><Inbox size={28} /></div>
               <p className={styles.emptyTitle}>Tidak Ada Data</p>
               <p className={styles.emptyText}>
                 Tidak ada data untuk periode yang dipilih
@@ -612,7 +622,7 @@ function ReportsPage() {
                             onClick={() => openEdit(item)}
                             title="Edit waktu absensi"
                           >
-                            ✏️ Edit
+                            <Pencil size={14} /> Edit
                           </button>
                         </td>
                       </tr>

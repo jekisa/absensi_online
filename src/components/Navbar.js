@@ -1,13 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, LogOut, Bell } from 'lucide-react';
+import { Bell, Menu, Sun } from 'lucide-react';
 import styles from '@/styles/Navbar.module.css';
 import Image from 'next/image';
 
 export default function Navbar({ onMenuToggle }) {
-  const router = useRouter();
   const [user, setUser] = useState(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -19,12 +17,6 @@ export default function Navbar({ onMenuToggle }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    router.push('/login');
-  };
 
   return (
     <nav className={`${styles.navbar} ${scrolled ? styles.navbarScrolled : ''}`}>
@@ -40,16 +32,22 @@ export default function Navbar({ onMenuToggle }) {
         <div className={styles.rightSection}>
           {user && (
             <>
+              <button className={styles.iconBtn} type="button" aria-label="Notifikasi">
+                <Bell size={18} strokeWidth={2} />
+                <span className={styles.notificationDot}>4</span>
+              </button>
+              <button className={styles.iconBtn} type="button" aria-label="Tampilan">
+                <Sun size={18} strokeWidth={2} />
+              </button>
               <div className={styles.userPill}>
                 <div className={styles.avatarSmall}>
                   {user.name?.charAt(0).toUpperCase()}
                 </div>
-                <span className={styles.userName}>{user.name?.split(' ')[0]}</span>
+                <div className={styles.userMeta}>
+                  <span className={styles.userName}>{user.name}</span>
+                  <span className={styles.userRole}>{user.role}</span>
+                </div>
               </div>
-              <button onClick={handleLogout} className={styles.logoutBtn} title="Logout">
-                <LogOut size={16} strokeWidth={2} />
-                <span className={styles.logoutText}>Keluar</span>
-              </button>
             </>
           )}
         </div>

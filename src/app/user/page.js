@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import PageLayout from '@/components/PageLayout';
 import AbsenButton from '@/components/AbsenButton';
 import { useAutoLogout } from '@/hooks/useAutoLogout';
@@ -10,8 +11,8 @@ import toast, { Toaster } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import {
-  History, MapPin, Bell, CheckCircle2,
-  LogIn, LogOut, Clock, Timer, X
+  History, MapPin, Bell, CheckCircle2, CalendarDays,
+  LogIn, LogOut, Clock, Timer, X, ArrowUpRight, Sparkles
 } from 'lucide-react';
 import styles from '@/styles/Marketing.module.css';
 
@@ -20,6 +21,7 @@ export default function UserDashboard() {
   const [todayAbsensi, setTodayAbsensi] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
+  const [user, setUser] = useState(null);
 
   useAutoLogout();
 
@@ -35,9 +37,15 @@ export default function UserDashboard() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) { router.push('/login'); return; }
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try { setUser(JSON.parse(storedUser)); } catch { /* session guard handles invalid data */ }
+    }
     fetchTodayAbsensi();
     checkNotificationStatus();
-  }, []);
+  // Load the current-day snapshot once when the dashboard opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
 
   const checkNotificationStatus = async () => {
     if (!isSupported) return;
@@ -81,6 +89,8 @@ export default function UserDashboard() {
 
   const hasCheckedIn = todayAbsensi?.checkInTime;
   const hasCheckedOut = todayAbsensi?.checkOutTime;
+  const hour = new Date().getHours();
+  const greeting = hour < 11 ? 'Pagi' : hour < 15 ? 'Siang' : hour < 18 ? 'Sore' : 'Malam';
 
   return (
     <PageLayout>
@@ -88,20 +98,24 @@ export default function UserDashboard() {
         <Toaster position="top-center" />
         <div className={styles.contentContainer}>
 
-          {/* Header */}
           <div className={styles.header}>
-            <h2 className={styles.headerTitle}>Dashboard</h2>
-            <p className={styles.headerDate}>
-              {format(new Date(), 'EEEE, dd MMMM yyyy', { locale: id })}
-            </p>
+            <div>
+              <span className={styles.eyebrow}><Sparkles size={14} /> Dashboard Karyawan</span>
+              <h1 className={styles.headerTitle}>Selamat {greeting}, {user?.name?.split(' ')[0] || 'Rekan'}!</h1>
+              <p className={styles.headerDate}>Siap mencatat aktivitas hari ini?</p>
+            </div>
+            <div className={styles.datePill}>
+              <CalendarDays size={18} />
+              <span>{format(new Date(), 'EEEE, dd MMMM yyyy', { locale: id })}</span>
+            </div>
           </div>
 
           {/* Notification Prompt */}
           {showNotificationPrompt && (
             <div className={styles.notificationPrompt}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.375rem' }}>
-                  <Bell size={15} style={{ color: '#6366f1' }} />
+              <div className={styles.notificationHead}>
+                <div className={styles.notificationHeading}>
+                  <Bell size={17} />
                   <p className={styles.notificationTitle}>Aktifkan Notifikasi</p>
                 </div>
                 <button
@@ -109,7 +123,8 @@ export default function UserDashboard() {
                     setShowNotificationPrompt(false);
                     localStorage.setItem('notificationPromptDismissed', Date.now().toString());
                   }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '2px' }}
+                  className={styles.notificationClose}
+                  aria-label="Tutup pemberitahuan"
                 >
                   <X size={14} />
                 </button>
@@ -178,16 +193,20 @@ export default function UserDashboard() {
             </>
           )}
 
-          {/* Quick menu */}
+          <div className={styles.sectionHeading}>
+            <div><span>Akses cepat</span><h2>Aktivitas Anda</h2></div>
+          </div>
           <div className={styles.menuGrid}>
-            <a href="/user/history" className={styles.menuCard}>
-              <History size={36} strokeWidth={1.5} style={{ color: '#6366f1' }} />
-              <p className={styles.menuTitle}>Riwayat Absensi</p>
-            </a>
-            <a href="/user/visits" className={styles.menuCard}>
-              <MapPin size={36} strokeWidth={1.5} style={{ color: '#10b981' }} />
-              <p className={styles.menuTitle}>Kunjungan</p>
-            </a>
+            <Link href="/user/history" className={styles.menuCard}>
+              <span className={styles.menuIcon}><History size={22} /></span>
+              <div><p className={styles.menuTitle}>Riwayat Absensi</p><small>Lihat catatan kehadiran Anda</small></div>
+              <ArrowUpRight size={18} className={styles.menuArrow} />
+            </Link>
+            <Link href="/user/visits" className={styles.menuCard}>
+              <span className={`${styles.menuIcon} ${styles.menuIconGreen}`}><MapPin size={22} /></span>
+              <div><p className={styles.menuTitle}>Kunjungan</p><small>Catat aktivitas dengan pelanggan</small></div>
+              <ArrowUpRight size={18} className={styles.menuArrow} />
+            </Link>
           </div>
 
         </div>

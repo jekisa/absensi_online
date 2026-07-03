@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   LayoutDashboard, FileText, Users, Bell,
-  History, MapPin, LogOut, X, ChevronRight,
+  History, MapPin, LogOut, X,
   ShieldCheck, User
 } from 'lucide-react';
 import styles from '@/styles/Sidebar.module.css';
@@ -32,7 +32,7 @@ export default function Sidebar({ isOpen, onClose }) {
   const adminMenuItems = [
     { href: '/admin', icon: LayoutDashboard, label: 'Dashboard', color: '#6366f1' },
     { href: '/admin/reports', icon: FileText, label: 'Laporan', color: '#8b5cf6' },
-    { href: '/admin/users', icon: Users, label: 'Kelola User', color: '#06b6d4' },
+    { href: '/admin/users', icon: Users, label: 'Karyawan', color: '#10b981' },
     { href: '/admin/notifications', icon: Bell, label: 'Notifikasi', color: '#f59e0b' },
   ];
 
@@ -86,7 +86,6 @@ export default function Sidebar({ isOpen, onClose }) {
 
         {/* Navigation */}
         <nav className={styles.nav}>
-          <p className={styles.navLabel}>MENU</p>
           <ul className={styles.menuList}>
             {menuItems.map((item, i) => {
               const Icon = item.icon;
@@ -105,7 +104,6 @@ export default function Sidebar({ isOpen, onClose }) {
                       <Icon size={18} strokeWidth={2} />
                     </span>
                     <span className={styles.menuLabel}>{item.label}</span>
-                    {active && <ChevronRight size={14} className={styles.activeArrow} />}
                   </Link>
                 </li>
               );

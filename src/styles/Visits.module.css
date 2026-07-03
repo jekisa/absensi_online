@@ -624,3 +624,36 @@
     transform: none;
   }
 }
+
+/* Unified dashboard redesign */
+.pageContainer { background: #f6f7fb; }
+.contentContainer { max-width: 1180px; padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.headerSection { border: 1px solid #e8eaf3; border-radius: 18px; box-shadow: 0 8px 28px rgba(27,35,75,.06); padding: 1.55rem 1.65rem; }
+.headerSection::before { width: 5px; height: auto; inset: 0 auto 0 0; background: #6258d9; }
+.eyebrow { display: inline-flex; align-items: center; gap: .4rem; color: #6258d9; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .35rem; }
+.headerTitle { color: #111936; font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.headerSubtitle { color: #788198; margin-top: .3rem; }
+.addBtn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: #6258d9; border-radius: 10px; box-shadow: 0 8px 20px rgba(98,88,217,.2); padding: .72rem 1rem; }
+.visitsList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.visitCard { border-color: #e8eaf3; border-radius: 16px; box-shadow: 0 6px 22px rgba(27,35,75,.05); }
+.visitCard:hover { transform: translateY(-3px); border-color: #d9d7f3; box-shadow: 0 14px 30px rgba(67,61,150,.1); }
+.customerName, .customerPhone, .detailLabel { display: flex; align-items: center; gap: .4rem; }
+.customerName { color: #17203e; }
+.customerName svg { color: #6258d9; }
+.badgeSuccess, .badgeWarning, .badgeInfo, .badgeDanger { border-radius: 8px; padding: .35rem .7rem; }
+.visitDetails { padding: .9rem; background: #f8f9fc; border: 1px solid #eff0f5; border-radius: 11px; }
+.detailLabel { color: #81899e; }
+.addressSection { padding: .15rem .2rem; }
+.notesSection { border-color: #eceef4; }
+.notesText { background: #f8f9fc; }
+.modalOverlay { background: rgba(12,17,38,.62); backdrop-filter: blur(8px); }
+.modal { border-radius: 18px; padding: 1.5rem; box-shadow: 0 28px 70px rgba(9,14,35,.28); }
+.modalHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.4rem; }
+.modalTitle { color: #111936; margin: 0; }
+.modalClose { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; background: #f1f2f6; color: #6e778f; }
+.label { color: #535d78; text-transform: none; letter-spacing: 0; }
+.input, .select, .textarea, .textareaLarge { border: 1px solid #dfe2ec; border-radius: 10px; background: #fbfcfe; }
+.input:focus, .select:focus, .textarea:focus, .textareaLarge:focus { border-color: #6258d9; box-shadow: 0 0 0 3px rgba(98,88,217,.12); }
+.submitBtn { background: #6258d9; border-radius: 10px; box-shadow: none; }
+.cancelBtn { border: 1px solid #dfe2ec; border-radius: 10px; background: #f7f8fb; }
+@media (max-width: 800px) { .visitsList { grid-template-columns: 1fr; } }

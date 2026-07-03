@@ -7,6 +7,7 @@ import LocationCapture from '@/components/LocationCapture';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import toast, { Toaster } from 'react-hot-toast';
+import { CalendarClock, MapPin, Phone, Plus, Route, StickyNote, UserRound, X } from 'lucide-react';
 import styles from '@/styles/Visits.module.css';
 
 export default function VisitsPage() {
@@ -33,7 +34,9 @@ export default function VisitsPage() {
       return;
     }
     fetchVisits();
-  }, []);
+  // Fetch once after the session guard passes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
 
   const fetchVisits = async () => {
     try {
@@ -121,16 +124,17 @@ export default function VisitsPage() {
         <div className={styles.contentContainer}>
         <div className={styles.headerSection}>
           <div>
-            <h1 className={styles.headerTitle}>Customer Visit</h1>
-            <p className={styles.headerSubtitle}>Catat setiap kunjungan Anda</p>
+            <span className={styles.eyebrow}><Route size={14} /> Aktivitas Lapangan</span>
+            <h1 className={styles.headerTitle}>Kunjungan Pelanggan</h1>
+            <p className={styles.headerSubtitle}>Catat dan pantau setiap kunjungan Anda</p>
           </div>
           <button onClick={() => setShowModal(true)} className={styles.addBtn}>
-            Tambah Kunjungan
+            <Plus size={17} /> Tambah Kunjungan
           </button>
         </div>
 
         {loading ? (
-          <div className={styles.loading}>Loading...</div>
+          <div className={styles.loading}>Memuat kunjungan...</div>
         ) : visits.length === 0 ? (
           <div className={styles.emptyState}>
             <p>Belum ada kunjungan tercatat</p>
@@ -141,11 +145,11 @@ export default function VisitsPage() {
               <div key={visit._id} className={styles.visitCard}>
                 <div className={styles.visitHeader}>
                   <div>
-                    <h3 className={styles.customerName}>
+                    <h3 className={styles.customerName}><UserRound size={17} />
                       {visit.customerName}
                     </h3>
                     <p className={styles.customerPhone}>
-                      {visit.customerPhone}
+                      <Phone size={13} /> {visit.customerPhone || 'Nomor tidak tersedia'}
                     </p>
                   </div>
                   <span className={getResultClass(visit.visitResult)}>
@@ -155,11 +159,11 @@ export default function VisitsPage() {
 
                 <div className={styles.visitDetails}>
                   <div>
-                    <p className={styles.detailLabel}>Tipe</p>
+                    <p className={styles.detailLabel}><Route size={13} /> Tipe</p>
                     <p className={styles.detailValue}>{visit.visitType}</p>
                   </div>
                   <div>
-                    <p className={styles.detailLabel}>Waktu</p>
+                    <p className={styles.detailLabel}><CalendarClock size={13} /> Waktu</p>
                     <p className={styles.detailValue}>
                       {format(new Date(visit.visitTime), 'dd MMM yyyy, HH:mm', {
                         locale: id,
@@ -169,13 +173,13 @@ export default function VisitsPage() {
                 </div>
 
                 <div className={styles.addressSection}>
-                  <p className={styles.detailLabel}>Alamat</p>
+                  <p className={styles.detailLabel}><MapPin size={13} /> Alamat</p>
                   <p className={styles.addressText}>{visit.customerAddress}</p>
                 </div>
 
                 {visit.notes && (
                   <div className={styles.notesSection}>
-                    <p className={styles.detailLabel}>Catatan:</p>
+                    <p className={styles.detailLabel}><StickyNote size={13} /> Catatan</p>
                     <p className={styles.notesText}>{visit.notes}</p>
                   </div>
                 )}
@@ -189,7 +193,10 @@ export default function VisitsPage() {
       {showModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h2 className={styles.modalTitle}>Catat Kunjungan</h2>
+            <div className={styles.modalHeader}>
+              <div><span className={styles.eyebrow}>Form Kunjungan</span><h2 className={styles.modalTitle}>Catat Kunjungan</h2></div>
+              <button type="button" className={styles.modalClose} onClick={() => setShowModal(false)} aria-label="Tutup"><X size={18} /></button>
+            </div>
 
             <form onSubmit={handleSubmit}>
               <div className={styles.formGroup}>
