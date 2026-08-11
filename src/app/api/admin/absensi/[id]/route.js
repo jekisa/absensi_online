@@ -55,3 +55,28 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ error: 'Server error: ' + error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request, { params }) {
+  try {
+    const session = await getSessionUser(request);
+    if (!session) {
+      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
+    }
+    if (session.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Access denied. Admin only.' }, { status: 403 });
+    }
+
+    await connectDB();
+    const { id } = await params;
+    const deleted = await Absensi.findByIdAndDelete(id);
+
+    if (!deleted) {
+      return NextResponse.json({ error: 'Record not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, message: 'Record absensi berhasil dihapus' });
+  } catch (error) {
+    console.error('Delete absensi error:', error);
+    return NextResponse.json({ error: 'Server error: ' + error.message }, { status: 500 });
+  }
+}

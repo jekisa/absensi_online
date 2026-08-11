@@ -344,6 +344,8 @@
 .userCell strong { color: #17203e; font-size: .82rem; }
 .badge { border-radius: 7px; font-size: .68rem; }
 .actions { gap: .45rem; }
+.passwordBtn { display: inline-flex; align-items: center; gap: .35rem; border: 0; border-radius: 8px; padding: .4rem .55rem; color: #554bc6; background: #f5f3ff; cursor: pointer; font: inherit; font-size: .78rem; }
+.passwordBtn:hover { background: #eae7ff; }
 .editBtn, .deleteBtn { display: inline-flex; align-items: center; gap: .35rem; border-radius: 8px; padding: .45rem .65rem; }
 .editBtn { color: #554bc6; background: #f0eeff; border-color: #dedafc; }
 .deleteBtn { color: #cf3d50; background: #fff0f2; border-color: #ffd8de; }

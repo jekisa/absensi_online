@@ -591,6 +591,11 @@
 .input {
   border-radius: 9px;
 }
+.passwordNote { color: #788198; font-size: .82rem; line-height: 1.5; margin: -.5rem 0 1rem; }
+.passwordStatus { display: flex; align-items: center; gap: .45rem; color: #554bc6; background: #f5f3ff; border: 1px solid #e3dfff; border-radius: 9px; padding: .7rem .8rem; margin-bottom: 1rem; font-size: .82rem; }
+.passwordField { position: relative; }
+.passwordField .input { padding-right: 2.8rem; width: 100%; }
+.passwordToggle { position: absolute; right: .75rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #788198; cursor: pointer; display: grid; place-items: center; }
 
 .table thead {
   background: var(--gradient-primary);

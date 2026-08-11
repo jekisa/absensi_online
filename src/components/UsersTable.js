@@ -10,9 +10,9 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import styles from '@/styles/UsersTable.module.css';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pencil, Search, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Pencil, Search, Trash2 } from 'lucide-react';
 
-export default function UsersTable({ users, onEdit, onDelete }) {
+export default function UsersTable({ users, onEdit, onDelete, onManagePassword }) {
   const [sorting, setSorting] = useState([]);
   const [filtering, setFiltering] = useState('');
   const [pagination, setPagination] = useState({
@@ -64,6 +64,24 @@ export default function UsersTable({ users, onEdit, onDelete }) {
         },
       },
       {
+        id: 'password',
+        header: 'Password',
+        enableSorting: false,
+        cell: (info) => {
+          const user = info.row.original;
+          return (
+            <button
+              type="button"
+              className={styles.passwordBtn}
+              onClick={() => onManagePassword(user)}
+              title="Lihat status dan ubah password"
+            >
+              <Eye size={14} /> {user.passwordConfigured ? '••••••' : 'Belum diatur'}
+            </button>
+          );
+        },
+      },
+      {
         accessorKey: 'createdAt',
         header: 'Terdaftar',
         cell: (info) => {
@@ -99,7 +117,7 @@ export default function UsersTable({ users, onEdit, onDelete }) {
         },
       },
     ],
-    [onEdit, onDelete]
+    [onEdit, onDelete, onManagePassword]
   );
 
   const table = useReactTable({

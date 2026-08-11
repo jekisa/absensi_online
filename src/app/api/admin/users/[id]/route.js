@@ -18,9 +18,22 @@ export async function PATCH(request, { params }) {
     const body = await request.json();
     const { name, email, phone, password, isActive } = body;
 
+    if (password !== undefined && (typeof password !== 'string' || password.length < 6)) {
+      return NextResponse.json(
+        { error: 'Password minimal 6 karakter' },
+        { status: 400 }
+      );
+    }
+
     const updateData = {};
     if (name) updateData.name = name;
-    if (email) updateData.email = email;
+    if (email) {
+      const duplicate = await User.findOne({ email, _id: { $ne: id } });
+      if (duplicate) {
+        return NextResponse.json({ error: 'Email sudah terdaftar' }, { status: 400 });
+      }
+      updateData.email = email;
+    }
     if (phone) updateData.phone = phone;
     if (typeof isActive === 'boolean') updateData.isActive = isActive;
     if (password) updateData.password = await hashPassword(password);

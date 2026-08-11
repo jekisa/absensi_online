@@ -58,7 +58,8 @@ export function useUpdateUser(token) {
         body: JSON.stringify(updates),
       });
       if (!response.ok) {
-        throw new Error('Failed to update user');
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Gagal memperbarui user');
       }
       return response.json();
     },

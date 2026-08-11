@@ -8,7 +8,7 @@ import { id } from 'date-fns/locale';
 import toast, { Toaster } from 'react-hot-toast';
 import {
   BarChart3, CalendarDays, CalendarRange, CheckCircle2, ClipboardList,
-  Clock3, FileSpreadsheet, FileText, HeartPulse, Inbox, Pencil, Search, Users
+  Clock3, FileSpreadsheet, FileText, HeartPulse, Inbox, Pencil, Search, Trash2, Users
 } from 'lucide-react';
 import styles from '@/styles/AdminReports.module.css';
 
@@ -187,6 +187,28 @@ function ReportsPage() {
       toast.error('Gagal menyimpan: ' + err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (item) => {
+    const userName = item.userId?.name || 'user ini';
+    const date = format(new Date(item.tanggal), 'dd MMM yyyy', { locale: id });
+    if (!window.confirm(`Hapus record absensi ${userName} pada ${date}? Data yang dihapus tidak dapat dikembalikan.`)) return;
+
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/admin/absensi/${item._id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus record');
+
+      setAbsensi((prev) => prev.filter((record) => record._id !== item._id));
+      toast.success('Record absensi berhasil dihapus');
+      fetchReports();
+    } catch (err) {
+      toast.error(err.message);
     }
   };
 
@@ -617,13 +639,22 @@ function ReportsPage() {
                           </span>
                         </td>
                         <td data-label="Aksi">
-                          <button
-                            className={styles.editBtn}
-                            onClick={() => openEdit(item)}
-                            title="Edit waktu absensi"
-                          >
-                            <Pencil size={14} /> Edit
-                          </button>
+                          <div className={styles.actionButtons}>
+                            <button
+                              className={styles.editBtn}
+                              onClick={() => openEdit(item)}
+                              title="Edit waktu absensi"
+                            >
+                              <Pencil size={14} /> Edit
+                            </button>
+                            <button
+                              className={styles.deleteBtn}
+                              onClick={() => handleDelete(item)}
+                              title="Hapus record absensi"
+                            >
+                              <Trash2 size={14} /> Hapus
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

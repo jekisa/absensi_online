@@ -7,7 +7,7 @@ import UsersTable from '@/components/UsersTable';
 import { useUsers, useDeleteUser, useUpdateUser } from '@/hooks/useUsers';
 import { useAutoLogout } from '@/hooks/useAutoLogout';
 import toast, { Toaster } from 'react-hot-toast';
-import { Plus, UserCheck, UsersRound, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Plus, UserCheck, UsersRound, X } from 'lucide-react';
 import styles from '@/styles/AdminUsers.module.css';
 
 export default function UsersManagementPage() {
@@ -15,12 +15,15 @@ export default function UsersManagementPage() {
   const [token, setToken] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [passwordUser, setPasswordUser] = useState(null);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
   });
+  const [newPassword, setNewPassword] = useState('');
 
   // Auto logout after 30 minutes
   useAutoLogout();
@@ -51,6 +54,26 @@ export default function UsersManagementPage() {
     setShowModal(false);
     setEditingUser(null);
     setFormData({ name: '', email: '', phone: '', password: '' });
+  };
+
+  const resetPasswordModal = () => {
+    setPasswordUser(null);
+    setNewPassword('');
+    setShowNewPassword(false);
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    try {
+      await updateUserMutation.mutateAsync({
+        userId: passwordUser._id,
+        updates: { password: newPassword },
+      });
+      toast.success('Password user berhasil diubah');
+      resetPasswordModal();
+    } catch (error) {
+      toast.error(error.message || 'Gagal mengubah password');
+    }
   };
 
   const handleSaveUser = async (e) => {
@@ -146,7 +169,34 @@ export default function UsersManagementPage() {
             users={users}
             onEdit={handleEditUser}
             onDelete={handleDeleteUser}
+            onManagePassword={setPasswordUser}
           />
+        )}
+
+        {passwordUser && (
+          <div className={styles.modalOverlay}>
+            <div className={styles.modal}>
+              <div className={styles.modalHeader}>
+                <div><span className={styles.eyebrow}><KeyRound size={14} /> Keamanan akun</span><h2 className={styles.modalTitle}>Password User</h2></div>
+                <button type="button" className={styles.modalClose} onClick={resetPasswordModal} aria-label="Tutup"><X size={18} /></button>
+              </div>
+              <p className={styles.passwordNote}>Password lama disimpan secara terenkripsi dan tidak dapat ditampilkan. Status saat ini:</p>
+              <div className={styles.passwordStatus}><Eye size={16} /> {passwordUser.passwordConfigured ? 'Password sudah diatur (••••••)' : 'Password belum diatur'}</div>
+              <form onSubmit={handleChangePassword}>
+                <div className={styles.formGroup}>
+                  <label className={styles.label}>Password Baru</label>
+                  <div className={styles.passwordField}>
+                    <input type={showNewPassword ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={styles.input} minLength={6} required autoComplete="new-password" />
+                    <button type="button" className={styles.passwordToggle} onClick={() => setShowNewPassword((value) => !value)} aria-label={showNewPassword ? 'Sembunyikan password' : 'Tampilkan password'}>{showNewPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                  </div>
+                </div>
+                <div className={styles.buttonGroup}>
+                  <button type="submit" className={styles.submitBtn}>Simpan Password</button>
+                  <button type="button" onClick={resetPasswordModal} className={styles.cancelBtn}>Batal</button>
+                </div>
+              </form>
+            </div>
+          </div>
         )}
       </div>
 

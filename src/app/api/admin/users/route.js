@@ -27,6 +27,7 @@ export async function GET(request) {
         
         return {
           ...user.toObject(),
+          passwordConfigured: Boolean(user.password),
           _count: {
             absensi: absensiCount,
             visits: visitCount,

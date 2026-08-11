@@ -24,7 +24,7 @@
 .label { display: flex; align-items: center; gap: .4rem; color: #535d78; text-transform: none; letter-spacing: 0; }
 .select { border: 1px solid #dfe2ec; border-radius: 10px; background: #fbfcfe; color: #27314e; }
 .select:focus { border-color: #6258d9; box-shadow: 0 0 0 3px rgba(98,88,217,.1); }
-.filterBtn, .exportBtn, .exportBtnSecondary, .editBtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 9px; }
+.filterBtn, .exportBtn, .exportBtnSecondary, .editBtn, .deleteBtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 9px; }
 .filterBtn, .exportBtn { background: #6258d9; box-shadow: none; }
 .exportBtnSecondary { color: #554bc6; background: #f0eeff; border: 1px solid #dedafc; }
 .statsGrid { gap: .8rem; }
@@ -41,6 +41,9 @@
 .nameCell { color: #17203e; }
 .statusBadge { border-radius: 7px; }
 .editBtn { color: #554bc6; background: #f0eeff; border: 1px solid #dedafc; }
+.actionButtons { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.deleteBtn { color: #cf3d50; background: #fff0f2; border: 1px solid #ffd8de; }
+.deleteBtn:hover { background: #ffe5e9; }
 .paginationContainer, .pageSizeContainer { background: #fff; border-color: #eceef4; }
 .paginationBtn { border-color: #dfe2ec; border-radius: 8px; background: #fff; color: #59637e; }
 .modalOverlay { background: rgba(12,17,38,.62); backdrop-filter: blur(8px); }
