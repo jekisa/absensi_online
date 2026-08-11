@@ -26,7 +26,7 @@ export default function Navbar({ onMenuToggle }) {
         </button>
 
         <div className={styles.logoWrapper}>
-          <Image src="/Images/logo_dea2.png" alt="Logo" width={110} height={36} priority className={styles.logo} />
+          <Image src="/Images/logo_dea2.png" alt="Logo" width={110} height={36} className={styles.logo} />
         </div>
 
         <div className={styles.rightSection}>

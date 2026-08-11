@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Absensi from '@/models/Absensi';
+import '@/models/User';
 import { getSessionUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';

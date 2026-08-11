@@ -59,7 +59,7 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Header */}
         <div className={styles.sidebarHeader}>
           <div className={styles.logoContainer}>
-            <Image src="/Images/logo_dea2.png" alt="Logo" width={110} height={36} priority className={styles.logo} />
+            <Image src="/Images/logo_dea2.png" alt="Logo" width={110} height={36} className={styles.logo} />
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
             <X size={18} strokeWidth={2.5} />
